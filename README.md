@@ -9,6 +9,12 @@
 
 ---
 
+<p align="center">
+  <img src="Screenshot.png" alt="ClearSpeak Homepage" width="100%">
+</p>
+
+---
+
 ## 🎯 The Mission
 Over **430 million people worldwide** experience disabling hearing loss. Traditional communication requires human interpreters or slow typing. **ClearSpeak** transforms standard webcams into intelligent, bidirectional sign interpreters that run directly in the browser with sub-second latency.
 
