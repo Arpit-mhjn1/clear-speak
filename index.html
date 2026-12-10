@@ -10,15 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
   <style>
-    /* Unified Hero Band: Hands Showcase Above, Editorial Text Below */
+    /* Unified Hero Band: Hands Showcase Above, Animated Upward Text Transit Below */
     .hero-showcase {
       position: relative;
       width: 100%;
-      background: linear-gradient(180deg, #000000 0%, #0a2131 18%, #2f87cb 46%, #184c71 76%, var(--abyss-navy) 100%);
+      background: linear-gradient(180deg, #000000 0%, #113650 38vh, #2e83c6 82vh, var(--abyss-navy) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      overflow: hidden;
+      overflow-x: clip;
     }
 
     /* Artwork Stage Matching Exact Sky Gradient Vertical Stops */
@@ -50,8 +50,14 @@
       mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
     }
 
-    /* Desktop UI: Hand Illustration Covers >= 82% of Screen Seamlessly */
+    /* Desktop UI: Hand Illustration Covers >= 82% & Stays Pinned Intact During Hero Text Transit */
     @media (min-width: 821px) {
+      .hands-stage-wrap {
+        position: sticky;
+        top: var(--nav-h, 64px);
+        z-index: 1;
+      }
+
       .hands-frame {
         width: 100%;
         height: clamp(540px, 82vh, 960px);
@@ -79,10 +85,32 @@
       pointer-events: none;
     }
 
-    /* Hero Text Block Positioned Cleanly Below Hands */
+    /* Hero Text Block Positioned Cleanly Below Hands with Upward Scroll Transit */
     .hero-copy-outer {
+      position: relative;
+      z-index: 3;
       width: 100%;
       background: linear-gradient(180deg, #2e83c6 0%, #1d5d94 38%, #0e3050 75%, var(--abyss-navy) 100%);
+    }
+
+    @media (min-width: 821px) {
+      .hero-copy-outer {
+        /* Translucent oceanic mist so hand illustration remains visible above/through as texts transit up */
+        background: linear-gradient(
+          180deg,
+          rgba(46, 131, 198, 0) 0%,
+          rgba(16, 56, 94, 0.56) 18%,
+          rgba(8, 25, 44, 0.90) 56%,
+          var(--abyss-navy) 100%
+        );
+        padding-top: clamp(24px, 4vh, 44px);
+        padding-bottom: clamp(64px, 11vh, 120px);
+      }
+
+      .hero-copy-band,
+      .hero-anim {
+        will-change: transform, opacity;
+      }
     }
 
     .hero-copy-band {
@@ -421,24 +449,24 @@
       </div>
     </div>
 
-    <div class="hero-copy-outer">
-    <div class="hero-copy-band">
-      <div class="hero-kicker">
+    <div class="hero-copy-outer" id="heroCopyOuter">
+    <div class="hero-copy-band" id="heroCopyBand">
+      <div class="hero-kicker hero-anim" data-lift="-34">
         <span class="thread-motif" aria-hidden="true"></span>
         <span>Indian Sign Language &middot; Browser AI</span>
         <span class="thread-motif" aria-hidden="true"></span>
       </div>
 
-      <h1 class="hero-title">
+      <h1 class="hero-title hero-anim" data-lift="-24">
         <span class="italic-serif">Breaking</span> Barriers<br>
         With <span class="italic-serif azure-tint">ClearSpeak</span>
       </h1>
 
-      <p class="hero-subtitle">
+      <p class="hero-subtitle hero-anim" data-lift="-14">
         Every gesture carries a voice. ClearSpeak bridges communication in real time&mdash;translating dual-hand Indian Sign Language into spoken audio, and typed sentences into expressive sign animation right in your browser.
       </p>
 
-      <div class="hero-actions">
+      <div class="hero-actions hero-anim" data-lift="-6">
         <a href="app.html" class="btn-primary">
           Launch Translator
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -449,7 +477,7 @@
         <a href="text-to-sign.html" class="btn-secondary">Generative Avatar</a>
       </div>
 
-      <div class="hero-note">
+      <div class="hero-note hero-anim" data-lift="0">
         <span class="note-dot" aria-hidden="true"></span>
         <span>Powered by MediaPipe dual-hand tracking &amp; Groq ISL grammar AI</span>
       </div>
@@ -764,6 +792,98 @@
       }
 
       rafId = requestAnimationFrame(tick);
+    })();
+  </script>
+
+  <!-- Scroll-Driven Staggered Upward Hero Text Transit (Keeping Sticky Hands Intact) -->
+  <script>
+    (function () {
+      const showcase = document.querySelector('.hero-showcase');
+      const siteNav = document.querySelector('.site-nav');
+      const copyBand = document.getElementById('heroCopyBand');
+      const handsFrame = document.getElementById('handsFrame');
+      const animItems = Array.from(document.querySelectorAll('.hero-anim'));
+      if (!showcase || !copyBand || !handsFrame) return;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let targetProgress = 0;
+      let currentProgress = 0;
+      let animRaf = null;
+
+      function syncNavHeight() {
+        if (!siteNav) return;
+        const navH = siteNav.getBoundingClientRect().height;
+        document.documentElement.style.setProperty('--nav-h', `${Math.round(navH)}px`);
+      }
+
+      function computeProgress() {
+        if (window.innerWidth <= 820) return 0;
+        const maxTravel = Math.max(240, copyBand.offsetHeight * 0.9);
+        return Math.max(0, Math.min(1, window.scrollY / maxTravel));
+      }
+
+      function applyHeroTransforms(p) {
+        if (window.innerWidth <= 820 || reducedMotion) {
+          copyBand.style.transform = '';
+          handsFrame.style.filter = '';
+          animItems.forEach((el) => {
+            el.style.transform = '';
+            el.style.opacity = '';
+          });
+          return;
+        }
+
+        // Smooth ease-out curve for organic upward lift
+        const ease = 1 - Math.pow(1 - p, 2.2);
+
+        // Entire hero block smoothly accelerates upward while sticky hands remain intact above
+        const bandLift = -64 * ease;
+        copyBand.style.transform = `translate3d(0, ${bandLift.toFixed(2)}px, 0)`;
+
+        // Staggered item velocities create an editorial floating wave upward without collision
+        animItems.forEach((el) => {
+          const lift = parseFloat(el.dataset.lift || '0');
+          el.style.transform = `translate3d(0, ${(lift * ease).toFixed(2)}px, 0)`;
+        });
+
+        // Subtle atmospheric darkening on pinned hands solely to boost legibility when text passes over
+        const dim = 1 - 0.16 * ease;
+        handsFrame.style.filter = `brightness(${dim.toFixed(3)})`;
+      }
+
+      function stepScroll() {
+        currentProgress += (targetProgress - currentProgress) * 0.16;
+        if (Math.abs(targetProgress - currentProgress) < 0.001) {
+          currentProgress = targetProgress;
+        }
+        applyHeroTransforms(currentProgress);
+        if (currentProgress !== targetProgress) {
+          animRaf = requestAnimationFrame(stepScroll);
+        } else {
+          animRaf = null;
+        }
+      }
+
+      function onScrollOrResize() {
+        syncNavHeight();
+        targetProgress = computeProgress();
+        if (reducedMotion || window.innerWidth <= 820) {
+          currentProgress = targetProgress;
+          applyHeroTransforms(0);
+          return;
+        }
+        if (animRaf === null) {
+          animRaf = requestAnimationFrame(stepScroll);
+        }
+      }
+
+      syncNavHeight();
+      targetProgress = computeProgress();
+      currentProgress = targetProgress;
+      applyHeroTransforms(currentProgress);
+
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
     })();
   </script>
 
