@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClearSpeak - Live Translator</title>
+  <title>ClearSpeak — Live Translator</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
   
   <!-- MediaPipe Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
@@ -12,212 +17,48 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
   <style>
-    /* Modern Dark Theme */
-    :root {
-      --bg-color: #0f1115;
-      --container-bg: #1a1d24;
-      --card-bg: #232730;
-      --accent-color: #00e5ff;
-      --accent-hover: #00b3cc;
-      --text-color: #f1f1f1;
-      --text-secondary: #a0a5b1;
-      --border-color: #333842;
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    /* Navigation */
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: clamp(12px, 1.8vh, 16px) clamp(16px, 3vw, 40px);
-      background-color: var(--container-bg);
-      border-bottom: 1px solid var(--border-color);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-      flex-shrink: 0;
-    }
-
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: clamp(8px, 1.5vw, 12px);
-      font-size: clamp(1.2rem, 2.5vw, 1.4rem);
-      font-weight: bold;
-      color: var(--accent-color);
-      text-decoration: none;
-    }
-
-    .nav-brand img {
-      height: clamp(28px, 3.8vh, 36px);
-      border-radius: 6px;
-    }
-    
-    .nav-links a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.3s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: clamp(0.9rem, 1.5vw, 1rem);
-    }
-    .nav-links a:hover {
-      color: var(--text-color);
-    }
-
-    /* Layout & Sidebar Navigation */
-    .app-container {
-      display: flex;
-      flex-direction: row;
-      flex-grow: 1;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .sidebar {
-      width: clamp(220px, 18vw, 260px);
-      background-color: var(--container-bg);
-      border-right: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      padding: clamp(15px, 2vh, 25px) 0;
-      transition: margin-left 0.3s ease, transform 0.3s ease;
-      z-index: 90;
-      flex-shrink: 0;
-    }
-    .sidebar.hidden {
-      margin-left: calc(-1 * clamp(220px, 18vw, 260px));
-    }
-    
-    .sidebar-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 0 clamp(10px, 1.5vw, 15px);
-    }
-    .menu-item {
-      display: flex;
-      align-items: center;
-      gap: clamp(10px, 1.5vw, 15px);
-      padding: clamp(10px, 1.5vh, 12px) clamp(14px, 2vw, 20px);
-      border-radius: 8px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-weight: 500;
-      transition: all 0.2s ease;
-      font-size: clamp(0.95rem, 1.5vw, 1.05rem);
-    }
-    .menu-item:hover {
-      background-color: rgba(0, 229, 255, 0.1);
-      color: var(--accent-color);
-    }
-    .menu-item.active {
-      background-color: var(--accent-color);
-      color: var(--bg-color);
-    }
-    .menu-icon { font-size: clamp(1.1rem, 1.8vw, 1.25rem); }
-    
-    .sidebar-backdrop {
-      display: none;
-    }
-    
-    .main-content {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      height: calc(100vh - 65px);
-      width: 100%;
-    }
-    
-    .toggle-btn {
-      background: none;
-      border: none;
-      color: var(--text-color);
-      font-size: clamp(1.3rem, 2.5vw, 1.6rem);
-      cursor: pointer;
-      margin-right: clamp(10px, 1.5vw, 15px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .toggle-btn:hover { color: var(--accent-color); }
-
-    /* Fluid Relative Dashboard Layout */
+    /* Fluid Dashboard Layout */
     .dashboard {
       display: flex;
       flex-direction: row;
       flex-wrap: wrap;
-      gap: clamp(16px, 2vw, 25px);
-      padding: clamp(15px, 2.5vw, 30px) clamp(15px, 3vw, 40px);
+      gap: clamp(16px, 2vw, 24px);
+      padding: clamp(16px, 2.5vw, 32px) clamp(16px, 3vw, 40px);
       flex-grow: 1;
       max-width: 1450px;
       margin: 0 auto;
       width: 100%;
-      box-sizing: border-box;
       justify-content: center;
-      align-items: stretch;
+      align-items: flex-start;
     }
 
     /* Left Panel: Camera */
     .camera-panel {
       flex: 1 1 clamp(320px, 50%, 680px);
       min-width: min(100%, 300px);
-      background-color: var(--container-bg);
-      border-radius: clamp(12px, 1.5vw, 16px);
-      border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
-    
-    .panel-header {
-      padding: clamp(10px, 1.5vh, 15px) clamp(16px, 2vw, 25px);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: rgba(0,0,0,0.1);
-    }
-    
-    .panel-header h2 {
-      margin: 0;
-      font-size: clamp(1.05rem, 1.8vw, 1.2rem);
-      font-weight: 600;
-    }
-    
+
     .status-indicator {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+      font-size: clamp(0.8rem, 1.4vw, 0.88rem);
       color: var(--text-secondary);
-      background-color: rgba(255,255,255,0.05);
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
       padding: 5px 12px;
       border-radius: 20px;
     }
-    
+
     .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: #ff3b30;
+      background-color: var(--crimson-soft);
+      box-shadow: 0 0 8px rgba(217, 67, 82, 0.6);
       display: inline-block;
     }
     .status-dot.active {
@@ -228,29 +69,36 @@
     .video-wrapper {
       position: relative;
       width: 100%;
-      background-color: #000;
+      background: radial-gradient(circle at center, #0d253d 0%, #050b13 100%);
       aspect-ratio: 4/3;
       max-height: clamp(260px, 52vh, 520px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    
+
     .placeholder-state {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
+      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(145deg, #1a1d24 0%, #0f1115 100%);
+      gap: 18px;
+      background: radial-gradient(circle at 50% 40%, rgba(22, 73, 116, 0.4) 0%, rgba(5, 11, 18, 0.96) 100%);
       z-index: 10;
     }
-    
+
     .placeholder-icon {
-      font-size: 3rem;
-      margin-bottom: 20px;
-      opacity: 0.5;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(45, 134, 206, 0.14);
+      border: 1px solid rgba(82, 178, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--azure-bright);
     }
 
     video {
@@ -260,7 +108,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: scaleX(-1); /* Mirror */
+      transform: scaleX(-1);
     }
 
     canvas {
@@ -270,21 +118,21 @@
       width: 100%;
       height: 100%;
       z-index: 5;
-      transform: scaleX(-1); /* Mirror */
+      transform: scaleX(-1);
     }
 
     .loading-overlay {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background-color: rgba(0, 0, 0, 0.7);
-      color: var(--accent-color);
-      display: flex;
+      inset: 0;
+      background-color: rgba(5, 11, 18, 0.8);
+      backdrop-filter: blur(6px);
+      color: var(--azure-bright);
+      display: none;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
-      font-weight: bold;
+      font-size: 1.1rem;
+      font-weight: 600;
       z-index: 20;
-      display: none;
     }
 
     /* Right Panel: Transcript & Controls */
@@ -295,28 +143,24 @@
       flex-direction: column;
       gap: clamp(15px, 2vw, 20px);
     }
-    
+
     .transcript-card {
-      background-color: var(--container-bg);
-      border-radius: clamp(12px, 1.5vw, 16px);
-      border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       flex-grow: 1;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
       overflow: hidden;
     }
-    
+
     .transcript-body {
-      padding: clamp(15px, 2vw, 25px);
+      padding: clamp(16px, 2.2vw, 26px);
       flex-grow: 1;
       display: flex;
       flex-direction: column;
     }
-    
+
     .transcript-text {
       font-size: clamp(1.4rem, 2.8vw, 2rem);
-      font-weight: bold;
+      font-weight: 700;
       line-height: 1.4;
       color: var(--text-color);
       flex-grow: 1;
@@ -324,133 +168,82 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      min-height: clamp(100px, 15vh, 150px);
+      min-height: clamp(110px, 16vh, 160px);
       word-break: break-word;
     }
-    
+
     .transcript-text.empty {
-      color: var(--text-secondary);
-      font-weight: normal;
-      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
     }
 
     /* Manual TTS Section */
     .tts-card {
-      background-color: var(--container-bg);
-      border-radius: clamp(12px, 1.5vw, 16px);
-      border: 1px solid var(--border-color);
-      padding: clamp(15px, 2vw, 25px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      padding: clamp(16px, 2.2vw, 24px);
     }
-    
+
     .tts-card h3 {
       margin-top: 0;
-      font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+      font-size: clamp(0.95rem, 1.5vw, 1.08rem);
       color: var(--text-secondary);
-      margin-bottom: clamp(10px, 1.5vh, 15px);
+      margin-bottom: clamp(10px, 1.5vh, 14px);
+      font-weight: 600;
     }
 
     .tts-input-group {
       display: flex;
       gap: clamp(8px, 1.5vw, 12px);
+      flex-wrap: wrap;
     }
 
     input[type="text"] {
-      flex-grow: 1;
-      padding: clamp(10px, 1.4vw, 14px) clamp(12px, 1.8vw, 18px);
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--card-bg);
+      flex: 1 1 180px;
+      padding: clamp(10px, 1.4vw, 13px) clamp(14px, 1.8vw, 18px);
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-input);
       color: var(--text-color);
-      font-size: clamp(0.9rem, 1.5vw, 1rem);
-      transition: border-color 0.3s, box-shadow 0.3s;
+      font-size: clamp(0.92rem, 1.4vw, 1rem);
+      font-family: var(--font-sans);
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
 
     input[type="text"]:focus {
       outline: none;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+      border-color: var(--azure-bright);
+      box-shadow: 0 0 0 3px rgba(82, 178, 255, 0.18);
     }
 
-    /* Buttons */
-    .btn-primary {
-      background-color: var(--accent-color);
-      color: var(--bg-color);
-      border: none;
-      padding: clamp(10px, 1.4vw, 14px) clamp(18px, 2.5vw, 28px);
-      font-size: clamp(0.95rem, 1.5vw, 1.05rem);
-      font-weight: bold;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
-    }
-    
     .btn-icon {
-      padding: clamp(8px, 1.2vw, 12px);
-      background-color: var(--card-bg);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: none;
     }
-    
+
     .btn-icon:hover {
-      background-color: #2f3440;
-      color: var(--accent-color);
-      border-color: var(--accent-color);
+      background: rgba(181, 38, 52, 0.22);
+      color: #ffffff;
+      border-color: var(--crimson-soft);
+      box-shadow: none;
     }
-
-    /* Mobile drawer overlay */
-    @media (max-width: 820px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        height: 100vh;
-        box-shadow: 6px 0 25px rgba(0, 0, 0, 0.7);
-        transform: translateX(0);
-        margin-left: 0 !important;
-        z-index: 1000;
-      }
-      .sidebar.hidden {
-        transform: translateX(-100%);
-      }
-      .sidebar-backdrop {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: rgba(0, 0, 0, 0.65);
-        backdrop-filter: blur(4px);
-        z-index: 999;
-      }
-      .sidebar-backdrop.active {
-        display: block;
-      }
-    }
-
   </style>
 </head>
-<body>
+<body class="app-shell">
 
   <!-- Top Navigation -->
-  <nav>
-    <div style="display: flex; align-items: center;">
-      <button id="sidebarToggle" class="toggle-btn" aria-label="Toggle Navigation">☰</button>
+  <nav class="site-nav">
+    <div class="nav-left">
+      <button id="sidebarToggle" class="toggle-btn" aria-label="Toggle Navigation">&#9776;</button>
       <a href="index.html" class="nav-brand">
-        <img src="logo.png" alt="ClearSpeak">
-        ClearSpeak
+        <span class="nav-logo-badge">
+          <img src="logo.png" alt="ClearSpeak">
+        </span>
+        <span>Clear<span class="brand-accent">Speak</span></span>
       </a>
     </div>
     <div class="nav-links">
@@ -464,19 +257,29 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-menu">
         <a href="index.html" class="menu-item">
-          <span class="menu-icon">🏠</span> Home
+          <span class="menu-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </span> Home
         </a>
         <a href="app.html" class="menu-item active">
-          <span class="menu-icon">📹</span> Live Translator
+          <span class="menu-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          </span> Live Translator
         </a>
         <a href="tts.html" class="menu-item">
-          <span class="menu-icon">🔊</span> Text-to-Speech
+          <span class="menu-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </span> Text-to-Speech
         </a>
         <a href="text-to-sign.html" class="menu-item">
-          <span class="menu-icon">✨</span> Text-to-Sign
+          <span class="menu-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.5L19.5 10l-5.6 1.5L12 17l-1.9-5.5L4.5 10l5.6-1.5L12 3z"></path></svg>
+          </span> Text-to-Sign
         </a>
-        <a href="https://drive.google.com/drive/folders/1U-Pr4r1-cupgNOOq9NH_uTsQnPSVEKco" target="_blank" class="menu-item">
-          <span class="menu-icon">📚</span> Dictionary Data
+        <a href="https://drive.google.com/drive/folders/1U-Pr4r1-cupgNOOq9NH_uTsQnPSVEKco" target="_blank" rel="noopener noreferrer" class="menu-item">
+          <span class="menu-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </span> Dictionary Data
         </a>
       </div>
     </aside>
@@ -488,9 +291,9 @@
   <div class="dashboard">
     
     <!-- Left Panel: Camera -->
-    <div class="camera-panel">
+    <div class="camera-panel glass-panel">
       <div class="panel-header">
-        <h2>Live Camera Feed</h2>
+        <h2>Live Camera <span class="serif-italic">Feed</span></h2>
         <div class="status-indicator" id="statusIndicator">
           <span class="status-dot" id="statusDot"></span>
           <span id="statusText">Offline</span>
@@ -502,9 +305,14 @@
         <canvas id="canvasElement"></canvas>
         
         <div class="placeholder-state" id="placeholderState">
-          <div class="placeholder-icon">≡ƒô╖</div>
+          <div class="placeholder-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"></path>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+          </div>
           <button id="startButton" class="btn-primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
             Start Camera
           </button>
         </div>
@@ -519,10 +327,10 @@
     <div class="controls-panel">
       
       <!-- Transcript Card -->
-      <div class="transcript-card">
+      <div class="transcript-card glass-panel">
         <div class="panel-header">
-          <h2>Translation Transcript</h2>
-          <button id="clearBtn" class="btn-primary btn-icon" title="Clear text" style="padding: 6px 12px; font-size: 0.9rem;">
+          <h2>Translation <span class="serif-italic">Transcript</span></h2>
+          <button id="clearBtn" class="btn-primary btn-icon" title="Clear text">
             Clear
           </button>
         </div>
@@ -534,12 +342,16 @@
       </div>
       
       <!-- Manual TTS Card -->
-      <div class="tts-card">
+      <div class="tts-card glass-panel">
         <h3>Manual Text-to-Speech</h3>
         <div class="tts-input-group">
           <input type="text" id="manualText" placeholder="Type something to speak aloud...">
           <button id="speakBtn" class="btn-primary">
-            ≡ƒöè Speak
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            Speak
           </button>
         </div>
       </div>
@@ -548,29 +360,8 @@
     </main>
   </div>
 
+  <script src="sidebar.js"></script>
   <script>
-    // Responsive Sidebar Toggle
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-
-    if (window.innerWidth <= 820) {
-      sidebar.classList.add('hidden');
-    }
-
-    sidebarToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('hidden');
-      if (sidebarBackdrop && window.innerWidth <= 820) {
-        sidebarBackdrop.classList.toggle('active', !sidebar.classList.contains('hidden'));
-      }
-    });
-
-    if (sidebarBackdrop) {
-      sidebarBackdrop.addEventListener('click', () => {
-        sidebar.classList.add('hidden');
-        sidebarBackdrop.classList.remove('active');
-      });
-    }
     // ==========================================
     // 1. Setup Elements & State
     // ==========================================
@@ -652,7 +443,7 @@
              frameBuffer[handedness] = [];
           }
 
-          drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: 'rgba(0, 229, 255, 0.8)', lineWidth: 4});
+          drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {color: 'rgba(82, 178, 255, 0.9)', lineWidth: 4});
           drawLandmarks(canvasCtx, landmarks, {color: '#FFFFFF', lineWidth: 1, radius: 5});
 
           // Normalize landmarks
