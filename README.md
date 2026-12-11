@@ -10,7 +10,7 @@
 ---
 
 <p align="center">
-  <img src="Screenshot.png" alt="ClearSpeak Homepage" width="100%">
+  <img src="Screenshot 2026-12-11 165939.png" alt="ClearSpeak Homepage" width="100%">
 </p>
 
 ---
