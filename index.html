@@ -455,6 +455,7 @@
       border-top: 1px solid var(--border-subtle);
       padding: clamp(44px, 6.5vh, 72px) clamp(16px, 4vw, 48px) clamp(24px, 3.5vh, 36px);
       width: 100%;
+      overflow-x: clip;
     }
 
     .footer-inner {
@@ -528,6 +529,7 @@
     }
 
     .footer-art {
+      position: relative;
       flex: 0 1 360px;
       display: flex;
       justify-content: center;
@@ -535,14 +537,39 @@
       padding-right: clamp(0px, 3vw, 32px);
     }
 
-    .footer-bust-img {
+    .footer-bust-stage {
+      position: relative;
       width: clamp(195px, 21vw, 275px);
       max-width: 100%;
+    }
+
+    .footer-bust-img {
+      width: 100%;
       height: auto;
       display: block;
       filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.55));
       user-select: none;
       -webkit-user-drag: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .footer-bust-stage.particles-active .footer-bust-img {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .footer-bust-canvas {
+      position: absolute;
+      inset: -56px;
+      width: calc(100% + 112px);
+      height: calc(100% + 112px);
+      display: none;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .footer-bust-stage.particles-active .footer-bust-canvas {
+      display: block;
     }
 
     .footer-bottom {
@@ -839,7 +866,10 @@
         </div>
 
         <div class="footer-art">
-          <img src="footer-bust.png" alt="Classical marble sculpture wearing a blindfold and floral crown" class="footer-bust-img">
+          <div class="footer-bust-stage" id="footerBustStage">
+            <img src="footer-bust.png" id="footerBustImg" alt="Classical marble sculpture wearing a blindfold and floral crown" class="footer-bust-img">
+            <canvas id="footerBustCanvas" class="footer-bust-canvas" aria-hidden="true"></canvas>
+          </div>
         </div>
       </div>
 
@@ -1178,6 +1208,494 @@
 
       window.addEventListener('scroll', onScrollOrResize, { passive: true });
       window.addEventListener('resize', onScrollOrResize, { passive: true });
+    })();
+  </script>
+
+  <!-- Interactive Three.js ~90,000-Particle Field for Footer Sculpture (Desktop & Capable Hardware) -->
+  <script>
+    (function () {
+      const stage = document.getElementById('footerBustStage');
+      const imgEl = document.getElementById('footerBustImg');
+      const canvasEl = document.getElementById('footerBustCanvas');
+      if (!stage || !imgEl || !canvasEl) return;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isTouchOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      const isSmallScreen = window.innerWidth <= 820;
+      const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2;
+      const lowMemory = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 1;
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+
+      if (reducedMotion || isTouchOnly || isSmallScreen || lowCores || lowMemory || saveData) {
+        return; // Keep accessible static image fallback
+      }
+
+      // Probe WebGL support on a throwaway canvas so we never lock canvasEl's context attributes
+      const probeCanvas = document.createElement('canvas');
+      let hasWebGL = false;
+      try {
+        hasWebGL = Boolean(
+          probeCanvas.getContext('webgl2', { alpha: true }) ||
+          probeCanvas.getContext('webgl', { alpha: true }) ||
+          probeCanvas.getContext('experimental-webgl')
+        );
+      } catch (e) {
+        hasWebGL = false;
+      }
+      if (!hasWebGL) return;
+
+      function loadThreeScript(urls, onReady) {
+        let idx = 0;
+        function tryNext() {
+          if (typeof THREE !== 'undefined') {
+            onReady();
+            return;
+          }
+          if (idx >= urls.length) return;
+          const s = document.createElement('script');
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = () => {
+            if (typeof THREE !== 'undefined') onReady();
+            else tryNext();
+          };
+          s.onerror = tryNext;
+          document.body.appendChild(s);
+        }
+        tryNext();
+      }
+
+      loadThreeScript(
+        [
+          'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+          'https://unpkg.com/three@0.160.0/build/three.min.js'
+        ],
+        initParticleBust
+      );
+
+      function loadImageSource(src) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = src;
+        });
+      }
+
+      function loadDataScriptFallback() {
+        return new Promise((resolve, reject) => {
+          if (window.__FOOTER_BUST_DATA_URL__) {
+            resolve(window.__FOOTER_BUST_DATA_URL__);
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = 'footer-bust-data.js';
+          s.async = true;
+          s.onload = () => {
+            if (window.__FOOTER_BUST_DATA_URL__) resolve(window.__FOOTER_BUST_DATA_URL__);
+            else reject(new Error('Missing bust data URL'));
+          };
+          s.onerror = reject;
+          document.body.appendChild(s);
+        });
+      }
+
+      async function sampleBustPixels() {
+        const imgSrc = imgEl.getAttribute('src');
+        let bitmapImg = await loadImageSource(imgSrc);
+        const sampleW = 314;
+        const sampleH = Math.round((bitmapImg.naturalHeight / bitmapImg.naturalWidth) * sampleW);
+        const off = document.createElement('canvas');
+        off.width = sampleW;
+        off.height = sampleH;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+
+        try {
+          octx.drawImage(bitmapImg, 0, 0, sampleW, sampleH);
+          const data = octx.getImageData(0, 0, sampleW, sampleH).data;
+          return { data, sampleW, sampleH, naturalW: bitmapImg.naturalWidth, naturalH: bitmapImg.naturalHeight };
+        } catch (err) {
+          // Local file:// protocol taints 2D canvas readback; create a fresh canvas for the data URI fallback
+          const dataUrl = await loadDataScriptFallback();
+          bitmapImg = await loadImageSource(dataUrl);
+          const cleanOff = document.createElement('canvas');
+          cleanOff.width = sampleW;
+          cleanOff.height = sampleH;
+          const cleanCtx = cleanOff.getContext('2d', { willReadFrequently: true });
+          cleanCtx.drawImage(bitmapImg, 0, 0, sampleW, sampleH);
+          const data = cleanCtx.getImageData(0, 0, sampleW, sampleH).data;
+          return { data, sampleW, sampleH, naturalW: bitmapImg.naturalWidth, naturalH: bitmapImg.naturalHeight };
+        }
+      }
+
+      async function initParticleBust() {
+        if (typeof THREE === 'undefined') return;
+
+        let sampled;
+        try {
+          sampled = await sampleBustPixels();
+        } catch (e) {
+          return; // Keep static image fallback if pixel sampling is unavailable
+        }
+
+        const { data: pixels, sampleW, sampleH, naturalW, naturalH } = sampled;
+        const rect = stage.getBoundingClientRect();
+        const baseStageW = Math.max(195, rect.width || 260);
+        const baseStageH = baseStageW * (naturalH / naturalW);
+        const BLEED = 56;
+        const baseCanvasW = baseStageW + BLEED * 2;
+        const baseCanvasH = baseStageH + BLEED * 2;
+
+        const maxParticles = 92000;
+        const tempPos = new Float32Array(maxParticles * 3);
+        const tempRest = new Float32Array(maxParticles * 3);
+        const tempCol = new Float32Array(maxParticles * 3);
+        const tempAlpha = new Float32Array(maxParticles);
+        const tempSeeds = new Float32Array(maxParticles);
+        const tempSwirls = new Float32Array(maxParticles);
+
+        const cellX = baseStageW / sampleW;
+        const cellY = baseStageH / sampleH;
+        let count = 0;
+
+        for (let y = 0; y < sampleH && count < maxParticles; y++) {
+          for (let x = 0; x < sampleW && count < maxParticles; x++) {
+            const idx = (y * sampleW + x) * 4;
+            const a = pixels[idx + 3];
+            if (a > 20) {
+              const i3 = count * 3;
+
+              // Fast deterministic hash per particle for organic sub-cell placement & physics variety
+              const h1 = Math.sin(count * 12.9898 + 78.233) * 43758.5453;
+              const r1 = h1 - Math.floor(h1);
+              const h2 = Math.sin(count * 93.9898 + 19.133) * 24634.6345;
+              const r2 = h2 - Math.floor(h2);
+
+              const jx = (r1 - 0.5) * 0.84 * cellX;
+              const jy = (r2 - 0.5) * 0.84 * cellY;
+
+              const rx = (x / (sampleW - 1) - 0.5) * baseStageW + jx;
+              const ry = -(y / (sampleH - 1) - 0.5) * baseStageH + jy;
+
+              tempRest[i3] = rx;
+              tempRest[i3 + 1] = ry;
+              tempRest[i3 + 2] = 0;
+
+              // Subtle initial dispersal wave so first scroll reveals live particle crystallization
+              const wave = Math.sin((y / sampleH) * Math.PI);
+              tempPos[i3] = rx + (r1 - 0.5) * 38 * wave;
+              tempPos[i3 + 1] = ry + (r2 - 0.5) * 24 * wave;
+              tempPos[i3 + 2] = (r1 - 0.5) * 18 * wave;
+
+              tempCol[i3] = pixels[idx] / 255;
+              tempCol[i3 + 1] = pixels[idx + 1] / 255;
+              tempCol[i3 + 2] = pixels[idx + 2] / 255;
+
+              tempAlpha[count] = Math.min(1.0, (a / 255) * 1.05);
+              tempSeeds[count] = 0.68 + r1 * 0.68;
+              tempSwirls[count] = (r2 - 0.5) * 0.9;
+              count++;
+            }
+          }
+        }
+
+        if (count === 0) return;
+
+        const restPositions = tempRest.slice(0, count * 3);
+        const positions = tempPos.slice(0, count * 3);
+        const colors = tempCol.slice(0, count * 3);
+        const alphas = tempAlpha.slice(0, count);
+        const seeds = tempSeeds.slice(0, count);
+        const swirls = tempSwirls.slice(0, count);
+        const velocities = new Float32Array(count * 3);
+
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvasEl,
+            alpha: true,
+            antialias: false,
+            powerPreference: 'high-performance'
+          });
+        } catch (err) {
+          return;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(baseCanvasW, baseCanvasH, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(
+          -baseCanvasW * 0.5,
+          baseCanvasW * 0.5,
+          baseCanvasH * 0.5,
+          -baseCanvasH * 0.5,
+          0.1,
+          400
+        );
+        camera.position.z = 200;
+
+        const geometry = new THREE.BufferGeometry();
+        const posAttr = new THREE.BufferAttribute(positions, 3);
+        posAttr.setUsage(THREE.DynamicDrawUsage);
+        geometry.setAttribute('position', posAttr);
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
+
+        const basePointSize = Math.max(1.5, cellX * 1.92 * dpr);
+        const material = new THREE.ShaderMaterial({
+          uniforms: {
+            uPointSize: { value: basePointSize }
+          },
+          vertexShader: `
+            attribute vec3 color;
+            attribute float aAlpha;
+            varying vec3 vColor;
+            varying float vAlpha;
+            uniform float uPointSize;
+            void main() {
+              vColor = color;
+              vAlpha = aAlpha;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              float depthBoost = 1.0 + clamp(position.z * 0.016, 0.0, 0.75);
+              gl_PointSize = uPointSize * depthBoost;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor;
+            varying float vAlpha;
+            void main() {
+              vec2 c = gl_PointCoord - vec2(0.5);
+              float r2 = dot(c, c);
+              if (r2 > 0.25) discard;
+              float alpha = smoothstep(0.25, 0.02, r2) * vAlpha;
+              gl_FragColor = vec4(vColor, alpha);
+            }
+          `,
+          transparent: true,
+          depthWrite: false
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        stage.classList.add('particles-active');
+        renderer.render(scene, camera);
+
+        let scaleRatio = 1;
+        let pointerX = 99999;
+        let pointerY = 99999;
+        let prevPointerX = 99999;
+        let prevPointerY = 99999;
+        let pointerVx = 0;
+        let pointerVy = 0;
+        let pointerActive = false;
+        let isVisible = false;
+        let rafId = null;
+        let isSettled = false;
+
+        const SCATTER_RADIUS = 68;
+        const SCATTER_RADIUS_SQ = SCATTER_RADIUS * SCATTER_RADIUS;
+        const RADIAL_FORCE = 4.6;
+        const SPRING = 0.072;
+        const DAMPING = 0.83;
+
+        function wake() {
+          isSettled = false;
+          if (rafId === null && isVisible) {
+            rafId = requestAnimationFrame(animate);
+          }
+        }
+
+        function updatePointer(clientX, clientY) {
+          const cRect = canvasEl.getBoundingClientRect();
+          if (cRect.width <= 0 || cRect.height <= 0) return;
+          const nx = ((clientX - cRect.left) - cRect.width * 0.5) / scaleRatio;
+          const ny = -((clientY - cRect.top) - cRect.height * 0.5) / scaleRatio;
+
+          if (pointerActive && prevPointerX < 90000) {
+            pointerVx = Math.max(-18, Math.min(18, nx - prevPointerX));
+            pointerVy = Math.max(-18, Math.min(18, ny - prevPointerY));
+          } else {
+            pointerVx = 0;
+            pointerVy = 0;
+          }
+
+          prevPointerX = nx;
+          prevPointerY = ny;
+          pointerX = nx;
+          pointerY = ny;
+          pointerActive = true;
+          wake();
+        }
+
+        canvasEl.addEventListener('pointermove', (e) => {
+          updatePointer(e.clientX, e.clientY);
+        }, { passive: true });
+
+        canvasEl.addEventListener('pointerenter', (e) => {
+          prevPointerX = 99999;
+          prevPointerY = 99999;
+          updatePointer(e.clientX, e.clientY);
+        }, { passive: true });
+
+        canvasEl.addEventListener('pointerleave', () => {
+          pointerActive = false;
+          pointerX = 99999;
+          pointerY = 99999;
+          prevPointerX = 99999;
+          prevPointerY = 99999;
+          pointerVx = 0;
+          pointerVy = 0;
+          wake();
+        }, { passive: true });
+
+        function animate() {
+          if (!isVisible) {
+            rafId = null;
+            return;
+          }
+
+          let activeEnergy = 0;
+          const pActive = pointerActive;
+          const pxRef = pointerX;
+          const pyRef = pointerY;
+          const pvx = pointerVx;
+          const pvy = pointerVy;
+
+          // Decay swipe velocity smoothly between pointermove events
+          pointerVx *= 0.8;
+          pointerVy *= 0.8;
+
+          for (let i = 0; i < count; i++) {
+            const i3 = i * 3;
+            const rx = restPositions[i3];
+            const ry = restPositions[i3 + 1];
+
+            let px = positions[i3];
+            let py = positions[i3 + 1];
+            let pz = positions[i3 + 2];
+            let vx = velocities[i3];
+            let vy = velocities[i3 + 1];
+            let vz = velocities[i3 + 2];
+            const seed = seeds[i];
+
+            if (pActive) {
+              const dx = px - pxRef;
+              const dy = py - pyRef;
+              // Cheap bounding-box reject before quadratic distance check
+              if (dx > -SCATTER_RADIUS && dx < SCATTER_RADIUS && dy > -SCATTER_RADIUS && dy < SCATTER_RADIUS) {
+                const distSq = dx * dx + dy * dy;
+                if (distSq < SCATTER_RADIUS_SQ && distSq > 0.001) {
+                  const dist = Math.sqrt(distSq);
+                  const falloff = 1 - dist / SCATTER_RADIUS;
+                  const invD = 1 / dist;
+                  const nx = dx * invD;
+                  const ny = dy * invD;
+                  const push = (0.35 + 0.65 * falloff) * falloff * RADIAL_FORCE * seed;
+                  const swirl = swirls[i];
+
+                  vx += (nx - ny * swirl) * push + pvx * falloff * 0.24 * seed;
+                  vy += (ny + nx * swirl) * push + pvy * falloff * 0.24 * seed;
+                  vz += falloff * 2.1 * seed;
+                }
+              }
+            }
+
+            const stiff = SPRING * (0.86 + 0.28 * seed);
+            vx = (vx + (rx - px) * stiff) * DAMPING;
+            vy = (vy + (ry - py) * stiff) * DAMPING;
+            vz = (vz - pz * stiff) * DAMPING;
+
+            px += vx;
+            py += vy;
+            pz += vz;
+
+            positions[i3] = px;
+            positions[i3 + 1] = py;
+            positions[i3 + 2] = pz;
+            velocities[i3] = vx;
+            velocities[i3 + 1] = vy;
+            velocities[i3 + 2] = vz;
+
+            activeEnergy += Math.abs(vx) + Math.abs(vy) + Math.abs(rx - px) + Math.abs(ry - py) + Math.abs(pz);
+          }
+
+          if (!pActive && activeEnergy <= 0.45) {
+            // Snap cleanly to rest coordinates and sleep animation loop until next interaction
+            for (let i = 0; i < count; i++) {
+              const i3 = i * 3;
+              positions[i3] = restPositions[i3];
+              positions[i3 + 1] = restPositions[i3 + 1];
+              positions[i3 + 2] = 0;
+              velocities[i3] = 0;
+              velocities[i3 + 1] = 0;
+              velocities[i3 + 2] = 0;
+            }
+            posAttr.needsUpdate = true;
+            renderer.render(scene, camera);
+            isSettled = true;
+            rafId = null;
+            return;
+          }
+
+          posAttr.needsUpdate = true;
+          renderer.render(scene, camera);
+          rafId = requestAnimationFrame(animate);
+        }
+
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver((entries) => {
+            isVisible = entries[0].isIntersecting;
+            if (isVisible) {
+              renderer.render(scene, camera);
+              if (!isSettled || pointerActive) {
+                wake();
+              }
+            } else if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          }, { threshold: 0.05 });
+          obs.observe(stage);
+        } else {
+          isVisible = true;
+          wake();
+        }
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth <= 820) {
+            stage.classList.remove('particles-active');
+            isVisible = false;
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            return;
+          }
+          stage.classList.add('particles-active');
+          const nr = stage.getBoundingClientRect();
+          if (nr.width > 0) {
+            const curStageW = nr.width;
+            const curStageH = curStageW * (naturalH / naturalW);
+            const curCanvasW = curStageW + BLEED * 2;
+            const curCanvasH = curStageH + BLEED * 2;
+            scaleRatio = curStageW / baseStageW;
+
+            camera.left = -curCanvasW * 0.5;
+            camera.right = curCanvasW * 0.5;
+            camera.top = curCanvasH * 0.5;
+            camera.bottom = -curCanvasH * 0.5;
+            camera.updateProjectionMatrix();
+
+            points.scale.set(scaleRatio, scaleRatio, 1);
+            renderer.setSize(curCanvasW, curCanvasH, false);
+            material.uniforms.uPointSize.value = Math.max(1.5, (curStageW / sampleW) * 1.92 * dpr);
+            renderer.render(scene, camera);
+          }
+        }, { passive: true });
+      }
     })();
   </script>
 
