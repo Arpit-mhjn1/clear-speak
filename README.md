@@ -33,14 +33,24 @@ Over **430 million people worldwide** experience disabling hearing loss. Traditi
 3. **🔊 Dedicated Text-to-Speech Engine (`tts.html`)**:
    - Built using the native **Web Speech API** for crisp, zero-latency, on-device voice readout.
 
-4. **📱 Fully Relative & Responsive UI**:
-   - Fluid typography, dynamic flexbox panels, and mobile-friendly drawer navigation designed for desktop monitors, laptops, and mobile devices.
+4. **🎨 Editorial Hero & Red-Thread Optical Animation (`index.html`)**:
+   - Features a full-bleed sticky hand showcase (`hero-hands.jpg`) with an animated crimson light beam and spark traveling along pixel-extracted SVG cubic-Bezier thread coordinates.
+   - Includes a scroll-driven staggered upward text transition on desktop while keeping the hand illustration pinned, followed by a 4-card Connected Suite grid, Pre-Footer CTA banner, and structured site footer.
+
+5. **🌌 Interactive Three.js Particle Footer (`index.html`, `footer-bust-data.js`)**:
+   - Transforms the footer marble bust (`footer-bust.png`) into an interactive **~90,000-particle** WebGL field using **Three.js (`r160`)** and custom GLSL shaders.
+   - Particles scatter fluidly around the cursor with radial repulsion, swirl, and swipe momentum, then spring smoothly back into place and sleep the render loop via `IntersectionObserver` when idle.
+   - Automatically falls back to the static image on mobile (`<= 820px` / touch-only), low-powered devices, or `prefers-reduced-motion: reduce`, and includes a local `file://` pixel-readback fallback (`footer-bust-data.js`).
+
+6. **📱 Fully Relative & Responsive UI**:
+   - Fluid typography (`clamp()`), dynamic flexbox/grid panels, and mobile-friendly drawer navigation designed for desktop monitors, laptops, and mobile devices.
 
 ---
 
 ## 🛠️ Tech Stack & Dependencies
 
-- **Frontend**: HTML5, Vanilla JavaScript, CSS3 (Fluid `clamp()` & modern CSS custom properties).
+- **Frontend**: HTML5, Vanilla JavaScript, CSS3 (Fluid `clamp()` & CSS custom properties, `Playfair Display` & `Plus Jakarta Sans`).
+- **3D & Motion**: Three.js (`three@0.160.0`) WebGL/GLSL particle shaders, SVG cubic-Bezier optical beam animation, `IntersectionObserver`.
 - **Vision & Landmark Tracking**: `@mediapipe/camera_utils`, `@mediapipe/hands`, `@mediapipe/drawing_utils`.
 - **Generative Language Model**: [Groq API](https://groq.com) running `llama3-8b-8192`.
 - **Speech Synthesis**: Browser Native `window.speechSynthesis`.
