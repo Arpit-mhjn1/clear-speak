@@ -66,6 +66,7 @@ All product specifications, architecture decisions, design tokens, engineering r
 - **[Product Requirements (`docs/PRD.md`)](./docs/PRD.md)** — Product overview, target users, MVP scope, success metrics, and post-MVP roadmap.
 - **[System Architecture (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Runtime data flows, offline landmark pipeline, JSON schema, and Vercel setup.
 - **[Design System (`docs/DESIGN.md`)](./docs/DESIGN.md)** — Oceanic palette tokens, typography scale, glass UI components, and responsive breakpoints.
+- **[Development Rules (`docs/RULES.md`)](./docs/RULES.md)** — Human and AI engineering guardrails, accessibility standards, key hygiene, and Definition of Done.
 
 ---
 
