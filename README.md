@@ -64,6 +64,7 @@ Over **430 million people worldwide** experience disabling hearing loss. Traditi
 All product specifications, architecture decisions, design tokens, engineering rules, and tracking live in the `docs/` single source of truth:
 
 - **[Product Requirements (`docs/PRD.md`)](./docs/PRD.md)** — Product overview, target users, MVP scope, success metrics, and post-MVP roadmap.
+- **[System Architecture (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Runtime data flows, offline landmark pipeline, JSON schema, and Vercel setup.
 
 ---
 
