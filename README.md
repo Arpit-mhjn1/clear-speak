@@ -59,6 +59,14 @@ Over **430 million people worldwide** experience disabling hearing loss. Traditi
 
 ---
 
+## 📚 Project Documentation
+
+All product specifications, architecture decisions, design tokens, engineering rules, and tracking live in the `docs/` single source of truth:
+
+- **[Product Requirements (`docs/PRD.md`)](./docs/PRD.md)** — Product overview, target users, MVP scope, success metrics, and post-MVP roadmap.
+
+---
+
 ## 💻 Local Setup & Development
 
 1. **Clone the repository:**
