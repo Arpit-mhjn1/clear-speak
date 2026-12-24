@@ -67,6 +67,7 @@ All product specifications, architecture decisions, design tokens, engineering r
 - **[System Architecture (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Runtime data flows, offline landmark pipeline, JSON schema, and Vercel setup.
 - **[Design System (`docs/DESIGN.md`)](./docs/DESIGN.md)** — Oceanic palette tokens, typography scale, glass UI components, and responsive breakpoints.
 - **[Development Rules (`docs/RULES.md`)](./docs/RULES.md)** — Human and AI engineering guardrails, accessibility standards, key hygiene, and Definition of Done.
+- **[Task Breakdown (`docs/TASKS.md`)](./docs/TASKS.md)** — Phased development tracker (`33 / 39` tasks completed, `100%` of core MVP live).
 
 ---
 
