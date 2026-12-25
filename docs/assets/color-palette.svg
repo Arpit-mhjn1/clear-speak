@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 192" width="100%" role="img" aria-label="ClearSpeak Color Palette Swatches">
+  <rect width="1120" height="192" rx="14" fill="#050a10"/>
+  <g font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif">
+    <!-- 1 Primary -->
+    <rect x="8" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="17" y="19" width="96" height="46" rx="7" fill="#2d86ce"/>
+    <rect x="17" y="55" width="96" height="10" rx="3" fill="#52b2ff"/>
+    <text x="17" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Primary</text>
+    <text x="17" y="103" fill="#7693af" font-size="9" font-family="monospace">#2D86CE · #52B2FF</text>
+    <text x="17" y="125" fill="#aec4da" font-size="10">Main CTAs, focus</text>
+    <text x="17" y="140" fill="#aec4da" font-size="10">rings, hand wires</text>
+
+    <!-- 2 Secondary -->
+    <rect x="131" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="140" y="19" width="96" height="46" rx="7" fill="#b52634"/>
+    <text x="140" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Secondary</text>
+    <text x="140" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#B52634</text>
+    <text x="140" y="125" fill="#aec4da" font-size="10">Crimson thread,</text>
+    <text x="140" y="140" fill="#aec4da" font-size="10">hero beam glow</text>
+
+    <!-- 3 Success -->
+    <rect x="254" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="263" y="19" width="96" height="46" rx="7" fill="#34c759"/>
+    <text x="263" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Success</text>
+    <text x="263" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#34C759</text>
+    <text x="263" y="125" fill="#aec4da" font-size="10">Live camera</text>
+    <text x="263" y="140" fill="#aec4da" font-size="10">tracking active</text>
+
+    <!-- 4 Warning -->
+    <rect x="377" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="386" y="19" width="96" height="46" rx="7" fill="#f59e0b"/>
+    <text x="386" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Warning</text>
+    <text x="386" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#F59E0B</text>
+    <text x="386" y="125" fill="#aec4da" font-size="10">Rate limits and</text>
+    <text x="386" y="140" fill="#aec4da" font-size="10">fallback notices</text>
+
+    <!-- 5 Error -->
+    <rect x="500" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="509" y="19" width="96" height="46" rx="7" fill="#d94352"/>
+    <text x="509" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Error</text>
+    <text x="509" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#D94352</text>
+    <text x="509" y="125" fill="#aec4da" font-size="10">Offline dot and</text>
+    <text x="509" y="140" fill="#aec4da" font-size="10">clear/error alerts</text>
+
+    <!-- 6 Background -->
+    <rect x="623" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="632" y="19" width="96" height="46" rx="7" fill="#08192c" stroke="#2f4d73"/>
+    <text x="632" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Background</text>
+    <text x="632" y="103" fill="#7693af" font-size="9" font-family="monospace">#050A10 · #08192C</text>
+    <text x="632" y="125" fill="#aec4da" font-size="10">Abyss navy page</text>
+    <text x="632" y="140" fill="#aec4da" font-size="10">gradient backdrop</text>
+
+    <!-- 7 Surface -->
+    <rect x="746" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="755" y="19" width="96" height="46" rx="7" fill="#0a1b2e" stroke="#365780"/>
+    <text x="755" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Surface</text>
+    <text x="755" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#0A1B2E (Glass)</text>
+    <text x="755" y="125" fill="#aec4da" font-size="10">Glass panels, cards</text>
+    <text x="755" y="140" fill="#aec4da" font-size="10">&amp; input fields</text>
+
+    <!-- 8 Text Primary -->
+    <rect x="869" y="10" width="114" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="878" y="19" width="96" height="46" rx="7" fill="#f3f7fc" stroke="#2f4d73"/>
+    <text x="878" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Text Primary</text>
+    <text x="878" y="103" fill="#7693af" font-size="10.5" font-family="monospace">#F3F7FC</text>
+    <text x="878" y="125" fill="#aec4da" font-size="10">Headings, nav, live</text>
+    <text x="878" y="140" fill="#aec4da" font-size="10">transcript text</text>
+
+    <!-- 9 Text Secondary -->
+    <rect x="992" y="10" width="120" height="172" rx="10" fill="#091626" stroke="#1e3a5f"/>
+    <rect x="1001" y="19" width="102" height="46" rx="7" fill="#aec4da"/>
+    <text x="1001" y="86" fill="#f3f7fc" font-size="12" font-weight="700">Text Secondary</text>
+    <text x="1001" y="103" fill="#7693af" font-size="9" font-family="monospace">#AEC4DA · #7693AF</text>
+    <text x="1001" y="125" fill="#aec4da" font-size="10">Subtitles, labels,</text>
+    <text x="1001" y="140" fill="#aec4da" font-size="10">empty states</text>
+  </g>
+</svg>

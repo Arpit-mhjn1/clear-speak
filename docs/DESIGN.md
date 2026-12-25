@@ -1,6 +1,11 @@
 # Design System — ClearSpeak
 
+> **ClearSpeak — Accessible. Oceanic. Expressive.**
+> Single source of truth for visual design tokens, typography, glassmorphism components, responsive templates, and WebGL/SVG motion rules across ClearSpeak.
+
 ## 1. Design Principles
+
+![ClearSpeak Design Principles](./assets/design-principles.svg)
 
 1. **Accessibility & Clarity First:** High contrast (`#f3f7fc` on `#050a10`–`#08192c`), legible display sizes (`clamp()`), keyboard focus rings, and strict `prefers-reduced-motion` fallbacks ensure assistive tools remain comfortable for all users.
 2. **Editorial Oceanic Contrast:** Combines deep oceanic blues (`#050a10` → `#164974`) with high-luminance azure (`#52b2ff`) and a signature crimson-thread accent (`#b52634` / `#d94352`) symbolizing human connection across barriers.
@@ -13,6 +18,8 @@
 ## 2. Color Palette
 
 All core theme tokens live in `theme.css` under `:root`.
+
+![ClearSpeak Color Palette Swatches](./assets/color-palette.svg)
 
 | Role | Token / Hex | Preview / Usage Rules |
 | :--- | :--- | :--- |
@@ -30,6 +37,8 @@ All core theme tokens live in `theme.css` under `:root`.
 
 ## 3. Typography
 
+![ClearSpeak Typography Specimen and Scale](./assets/typography-specimen.svg)
+
 - **Primary Sans Font (`--font-sans`):** `'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`
 - **Editorial Serif Accent (`--font-serif`):** `'Playfair Display', Georgia, 'Times New Roman', serif` (used italic with `.serif-italic`, `.italic-serif`, `.brand-accent`)
 
@@ -46,6 +55,10 @@ All core theme tokens live in `theme.css` under `:root`.
 ---
 
 ## 4. UI Components
+
+Standard interactive components shared across `index.html`, `app.html`, `text-to-sign.html`, and `tts.html`.
+
+![ClearSpeak UI Components Preview Board](./assets/ui-components.svg)
 
 ### Buttons
 - **Primary Button (`.btn-primary`):** Pill radius (`999px`), gradient `linear-gradient(135deg, #2d86ce 0%, #1c65a6 100%)`, `1px solid rgba(130, 204, 255, 0.38)`, shadow `0 6px 22px rgba(28, 101, 166, 0.42)`.
@@ -115,6 +128,23 @@ Mobile-first principles paired with targeted desktop breakpoints defined in `the
 
 ## 8. Page Templates
 
+```mermaid
+flowchart TB
+    subgraph Landing["Landing Showcase (index.html)"]
+        L1["Sticky Navbar (.site-nav)"] --> L2["Hero Hands (82vh Sticky + Red Thread SVG Beam)"]
+        L2 --> L3["Upward Scroll Hero Copy + CTAs"]
+        L3 --> L4["4-Column Connected Suite (.features)"]
+        L4 --> L5["Pre-Footer CTA (.cta-banner)"]
+        L5 --> L6["Site Footer + 90k Three.js Particle Bust"]
+    end
+
+    subgraph Workspace["App Shell (app.html, text-to-sign.html, tts.html)"]
+        W1["Top Navbar + #sidebarToggle"] --> W2["Collapsible .sidebar Drawer (<=820px Overlay)"]
+        W2 --> W3["Split 4:3 Media Stage + Control Cards (app / t2s)"]
+        W2 --> W4["Centered 760px Glass Utility Card (tts.html)"]
+    end
+```
+
 1. **Landing & Marketing Showcase (`index.html`):** Full-width sticky topbar -> Edge-to-edge Hero Hands Showcase (sticky artwork + upward scrolling copy block) -> Crimson thread divider -> 4-card Connected Suite grid -> Pre-Footer CTA banner -> Structured Site Footer with interactive particle bust.
 2. **Workspace Split Dashboard (`app.html`, `text-to-sign.html`):** Locked viewport height (`body.app-shell`, `100vh`) with sticky topbar (`site-nav`), collapsible left `.sidebar`, and scrollable `.main-content` housing a primary `4:3` visual stage on the left (`video`/`canvas`) and stacked control/transcript cards on the right.
 3. **Focused Utility Template (`tts.html`):** Same `.app-shell` + `.sidebar` frame, centering a single `max-width: 760px` `.glass-panel` card vertically and horizontally in `.main-content`.
@@ -131,6 +161,18 @@ Mobile-first principles paired with targeted desktop breakpoints defined in `the
 ---
 
 ## 10. Interactions & States
+
+```mermaid
+stateDiagram-v2
+    [*] --> HardwareCheck: Page Load (Footer Visible)
+    HardwareCheck --> StaticImageFallback: Mobile / Touch / Low-Power / Reduced-Motion
+    HardwareCheck --> ThreeJSInit: Desktop + WebGL Capable
+    ThreeJSInit --> AssemblyWave: Scroll Into View (IntersectionObserver)
+    AssemblyWave --> IdleSleep: Energy <= 0.45 (0% Idle rAF CPU)
+    IdleSleep --> ActiveScatter: pointermove / pointerenter (68px Radial + Swirl)
+    ActiveScatter --> SpringReturn: pointerleave
+    SpringReturn --> IdleSleep: Particles Snap to Rest
+```
 
 - **Hover & Focus:** Cards elevate `-6px`; primary CTAs elevate `-2px` with expanded blue shadow; footer links transition to crisp `#ffffff`; interactive inputs show explicit `#52b2ff` focus rings.
 - **Loading States:** `app.html` overlays `.loading-overlay` (`blur(6px)`, `"Loading AI Models..."`) over the camera panel until MediaPipe delivers its first frame; `text-to-sign.html` dims `#generateBtn` (`opacity: 0.5`) and updates `#statusText`.
@@ -151,3 +193,4 @@ ClearSpeak is **dark-mode native** across every view (`#050a10` → `#0d2b47` ba
 - `index.html` — Landing page typography, hero scroll transit, SVG thread animation, and Three.js particle shader parameters.
 - `app.html`, `text-to-sign.html`, `tts.html` — Workspace component markup and interactive states.
 - `footer-bust-data.js` — Offline WebP base64 fallback for `file://` particle rendering.
+- `docs/assets/` — Vector design-system diagrams (`design-principles.svg`, `color-palette.svg`, `typography-specimen.svg`, `ui-components.svg`).

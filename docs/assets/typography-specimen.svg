@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 278" width="100%" role="img" aria-label="ClearSpeak Typography Specimen and Scale">
+  <rect width="1120" height="278" rx="14" fill="#050a10"/>
+  <!-- Left Specimen Card -->
+  <rect x="8" y="10" width="376" height="258" rx="12" fill="#091626" stroke="#1e3a5f"/>
+  <text x="34" y="114" fill="#f3f7fc" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="64" font-weight="700">Aa</text>
+  <text x="128" y="114" fill="#52b2ff" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="64" font-weight="600">Aa</text>
+  <text x="34" y="158" fill="#f3f7fc" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700">Plus Jakarta Sans</text>
+  <text x="34" y="178" fill="#8fd1ff" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="15">+ Playfair Display Italic Accent</text>
+  <text x="34" y="210" fill="#aec4da" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12">Clean geometric readability paired with</text>
+  <text x="34" y="227" fill="#aec4da" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12">editorial serif emphasis in headings &amp; brand.</text>
+
+  <!-- Right Type Scale Table -->
+  <rect x="400" y="10" width="712" height="258" rx="12" fill="#091626" stroke="#1e3a5f"/>
+  <g font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5">
+    <!-- Header -->
+    <rect x="401" y="11" width="710" height="36" rx="11" fill="#0d1e33"/>
+    <text x="424" y="34" fill="#7693af" font-weight="700">Element</text>
+    <text x="580" y="34" fill="#7693af" font-weight="700">Fluid Size</text>
+    <text x="840" y="34" fill="#7693af" font-weight="700">Weight</text>
+    <text x="980" y="34" fill="#7693af" font-weight="700">Line Height</text>
+    <line x1="401" y1="47" x2="1111" y2="47" stroke="#1e3a5f"/>
+
+    <!-- Row 1 -->
+    <text x="424" y="75" fill="#f3f7fc" font-weight="600">H1 (Hero)</text>
+    <text x="580" y="75" fill="#aec4da" font-family="monospace">clamp(2.15rem, 4.4vw, 3.6rem)</text>
+    <text x="840" y="75" fill="#aec4da">700 / 500</text>
+    <text x="980" y="75" fill="#aec4da">1.08</text>
+    <line x1="416" y1="88" x2="1096" y2="88" stroke="#13263d"/>
+
+    <!-- Row 2 -->
+    <text x="424" y="108" fill="#f3f7fc" font-weight="600">H1 (App)</text>
+    <text x="580" y="108" fill="#aec4da" font-family="monospace">clamp(1.7rem, 3.4vw, 2.4rem)</text>
+    <text x="840" y="108" fill="#aec4da">700</text>
+    <text x="980" y="108" fill="#aec4da">1.15</text>
+    <line x1="416" y1="121" x2="1096" y2="121" stroke="#13263d"/>
+
+    <!-- Row 3 -->
+    <text x="424" y="141" fill="#f3f7fc" font-weight="600">H2 (Section)</text>
+    <text x="580" y="141" fill="#aec4da" font-family="monospace">clamp(1.75rem, 3.2vw, 2.55rem)</text>
+    <text x="840" y="141" fill="#aec4da">700</text>
+    <text x="980" y="141" fill="#aec4da">1.15–1.2</text>
+    <line x1="416" y1="154" x2="1096" y2="154" stroke="#13263d"/>
+
+    <!-- Row 4 -->
+    <text x="424" y="174" fill="#f3f7fc" font-weight="600">H3 (Card)</text>
+    <text x="580" y="174" fill="#aec4da" font-family="monospace">clamp(1.08rem, 1.5vw, 1.22rem)</text>
+    <text x="840" y="174" fill="#aec4da">600–700</text>
+    <text x="980" y="174" fill="#aec4da">1.3</text>
+    <line x1="416" y1="187" x2="1096" y2="187" stroke="#13263d"/>
+
+    <!-- Row 5 -->
+    <text x="424" y="207" fill="#f3f7fc" font-weight="600">Body</text>
+    <text x="580" y="207" fill="#aec4da" font-family="monospace">clamp(0.95rem, 1.35vw, 1.08rem)</text>
+    <text x="840" y="207" fill="#aec4da">400–500</text>
+    <text x="980" y="207" fill="#aec4da">1.55–1.65</text>
+    <line x1="416" y1="220" x2="1096" y2="220" stroke="#13263d"/>
+
+    <!-- Row 6 -->
+    <text x="424" y="242" fill="#f3f7fc" font-weight="600">Small / Caption</text>
+    <text x="580" y="242" fill="#aec4da" font-family="monospace">0.72rem – 0.94rem</text>
+    <text x="840" y="242" fill="#aec4da">500–700</text>
+    <text x="980" y="242" fill="#aec4da">1.3–1.4</text>
+  </g>
+</svg>
